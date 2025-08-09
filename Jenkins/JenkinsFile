@@ -1,0 +1,49 @@
+pipeline {
+    agent any
+
+    environment {
+        DOCKER_TAG = "20250809"
+        IMAGE_NAME = "rohitkube/e-commerse"
+        AWS_REGION = "####"
+        CLUSTER_NAME = "microdegree-cluster"
+
+    }
+    tools {
+        jdk 'java-11'
+    }
+    stages {
+        stage('checkout') {
+            steps {
+                git branch: 'main', url: 'https://github.com/ManojKRISHNAPPA/complete-cicd-project-microdegree.git'
+            }
+        }
+       stage('Docker_build') {
+            steps {
+                sh "docker build -t ${IMAGE_NAME}:${DOCKER_TAG} ."
+
+            }
+       }
+       stage('Docker Image scan') {
+            steps {
+                sh "trivy image --format table -o trivy-image-report.html rohitkube/e-commerse:20250808"
+            }
+       }
+       stage('Login to docker hub') {
+            steps {
+                script {
+                    withCredentials([usernamePassword(credentialsId: 'docker-hub-credentials', usernameVariable: 'DOCKER_USERNAME', passwordVariable: 'DOCKER_PASSWORD')]) {
+                        sh "echo $DOCKER_PASSWORD | docker login -u $DOCKER_USERNAME --password-stdin"
+                }
+            }
+       }
+    }
+       stage('Push docker image') {
+        steps{
+            script{
+                sh "docker push ${IMAGE_NAME}:${DOCKER_TAG}"
+            }
+        }
+       }
+       stage('')
+}
+}
