@@ -5,7 +5,7 @@ pipeline {
         DOCKER_TAG = "20250809"
         IMAGE_NAME = "rohitkube/e-commerse"
         AWS_REGION = "####"
-        CLUSTER_NAME = "microdegree-cluster"
+        CLUSTER_NAME = "Firstapp-cluster"
 
     }
     tools {
@@ -14,7 +14,7 @@ pipeline {
     stages {
         stage('checkout') {
             steps {
-                git branch: 'main', url: 'https://github.com/ManojKRISHNAPPA/complete-cicd-project-microdegree.git'
+                git branch: 'main', url: 'https://github.com/Rohitdevops73/E-commerce-project.git'
             }
         }
        stage('Docker_build') {
@@ -44,6 +44,6 @@ pipeline {
             }
         }
        }
-       stage('')
+       
 }
 }
